@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Source for docs/assets/thumbnail.png (900x600). Render with:
+     google-chrome --headless --hide-scrollbars --force-device-scale-factor=2 \
+       --window-size=900,600 --screenshot=thumb@2x.png thumbnail.html
+     then downscale to 900x600. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 900px; height: 600px; overflow: hidden; }
+  body {
+    font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+    color: #e8eef5;
+    background:
+      radial-gradient(circle at 78% 30%, rgba(46, 196, 214, 0.22), transparent 45%),
+      radial-gradient(circle at 10% 95%, rgba(240, 132, 52, 0.18), transparent 45%),
+      linear-gradient(160deg, #142233 0%, #0d1621 60%, #0a1119 100%);
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  /* Left column */
+  .left { position: absolute; left: 54px; top: 0; bottom: 0; width: 390px; display: flex; flex-direction: column; justify-content: center; }
+  .pill {
+    align-self: flex-start;
+    font: 600 13px "JetBrains Mono", monospace; letter-spacing: 1.5px;
+    color: #7fe3ef; border: 1px solid rgba(127, 227, 239, 0.4);
+    background: rgba(46, 196, 214, 0.1);
+    padding: 6px 12px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .pill b { color: #ffa25a; font-weight: 700; }
+  h1 { font-size: 74px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+  h1 span { color: #2ec4d6; }
+  .sub { margin-top: 20px; font-size: 23px; line-height: 1.35; color: #b9c7d6; }
+  .sub strong { color: #fff; font-weight: 700; }
+  .steps { margin-top: 30px; display: flex; align-items: center; gap: 10px; }
+  .step {
+    font: 700 15px "JetBrains Mono", monospace;
+    padding: 9px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  }
+  .step.a { color: #ffa25a; } .step.b { color: #7fe3ef; } .step.c { color: #9cf28a; }
+  .arrow { color: #5d7186; font-weight: 700; }
+  .foot { margin-top: 28px; font: 500 14px "JetBrains Mono", monospace; color: #7d90a4; }
+
+  /* Right column */
+  .right { position: absolute; left: 486px; top: 70px; width: 366px; }
+  .win {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 6px rgba(46,196,214,0.08);
+  }
+  .bar { height: 28px; background: #1f2c3a; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .bar .t { margin-left: 10px; font: 500 12px "JetBrains Mono", monospace; color: #8597aa; }
+
+  .game { position: relative; height: 222px; overflow: hidden;
+    background: linear-gradient(#5ec8f0 0%, #9fe0f7 70%, #c9f0fb 100%);
+    image-rendering: pixelated; }
+  .px { position: absolute; }
+  .cloud { background: #fff; border-radius: 2px; box-shadow: 12px -8px 0 #fff, 24px 0 0 #fff; width: 24px; height: 12px; }
+  .hill { background: #6cc06a; border-radius: 50% 50% 0 0; }
+  .ground { left: 0; right: 0; bottom: 0; height: 36px; background:
+      linear-gradient(#58b84a 0 8px, #8a5a34 8px 100%); }
+  .ground::after { content: ""; position: absolute; inset: 8px 0 0 0;
+      background-image: linear-gradient(90deg, rgba(0,0,0,0.16) 2px, transparent 2px),
+                        linear-gradient(rgba(0,0,0,0.16) 2px, transparent 2px);
+      background-size: 18px 14px; }
+  .plat { height: 14px; background: linear-gradient(#58b84a 0 5px, #8a5a34 5px); border-radius: 2px; }
+  .coin { width: 12px; height: 14px; background: #ffd23f; border: 2px solid #c98a12; border-radius: 3px; }
+  .hero { width: 22px; height: 26px; }
+  .hero .body { position: absolute; left: 2px; top: 8px; width: 18px; height: 14px; background: #f07a2c; }
+  .hero .head { position: absolute; left: 3px; top: 0; width: 16px; height: 10px; background: #ffd9b0; }
+  .hero .eye { position: absolute; left: 12px; top: 3px; width: 3px; height: 3px; background: #1b1b1b; }
+  .hero .leg1, .hero .leg2 { position: absolute; top: 22px; width: 6px; height: 4px; background: #333a6b; }
+  .hero .leg1 { left: 3px; } .hero .leg2 { left: 13px; }
+  .enemy { width: 20px; height: 14px; background: #7a4ad8; border-radius: 8px 8px 2px 2px; }
+  .enemy::before, .enemy::after { content: ""; position: absolute; top: 4px; width: 3px; height: 3px; background: #fff; }
+  .enemy::before { left: 5px; } .enemy::after { left: 12px; }
+  .btn { left: 126px; top: 26px; width: 114px; height: 32px; border-radius: 6px;
+    background: #ff8a3d; border: 3px solid #fff; color: #fff; text-align: center;
+    font: 800 14px "JetBrains Mono", monospace; line-height: 26px; letter-spacing: 2px;
+    box-shadow: 0 4px 0 #b6531a; }
+  .ring { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.95);
+    box-shadow: 0 0 0 6px rgba(255,255,255,0.35); }
+  .cursor { width: 0; height: 0; }
+
+  .term {
+    margin-top: 16px; border-radius: 12px; padding: 14px 16px;
+    background: rgba(8, 13, 20, 0.92); border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    font: 500 13px/1.75 "JetBrains Mono", monospace; color: #8ea2b6;
+  }
+  .term .row { display: grid; grid-template-columns: 124px 1fr; }
+  .term .k { color: #7fe3ef; } .term .ok { color: #9cf28a; } .term .w { color: #e8eef5; }
+  .term .o { color: #ffa25a; }
+
+  .bubble {
+    position: absolute; left: -62px; top: -40px;
+    background: #ffffff; color: #13202d; border-radius: 14px 14px 14px 4px;
+    padding: 9px 14px 9px 40px; font-size: 14px; font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .bubble .spark { position: absolute; left: 10px; top: 7px; width: 22px; height: 22px; border-radius: 7px;
+    background: linear-gradient(135deg, #2ec4d6, #6f6cf0); color: #fff; font-size: 14px; text-align: center; line-height: 22px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <div class="left">
+    <div class="pill">MCP SERVER · <b>RUST</b></div>
+    <h1>Defold<br><span>MCP</span></h1>
+    <p class="sub">Let your <strong>AI agent</strong> build, run and playtest your Defold game.</p>
+    <div class="steps">
+      <div class="step a">build</div><div class="arrow">→</div>
+      <div class="step b">run</div><div class="arrow">→</div>
+      <div class="step c">playtest</div>
+    </div>
+    <div class="foot">single binary · ~2 ms start · 7 MiB</div>
+  </div>
+
+  <div class="right">
+    <div class="win">
+      <div class="bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="t">my_game — Defold</div>
+      </div>
+      <div class="game">
+        <div class="px cloud" style="left:30px; top:40px"></div>
+        <div class="px cloud" style="left:280px; top:70px; transform:scale(0.8)"></div>
+        <div class="px hill" style="left:-30px; bottom:30px; width:170px; height:70px; background:#82cf7c"></div>
+        <div class="px hill" style="left:220px; bottom:30px; width:200px; height:90px"></div>
+        <div class="px plat" style="left:40px; top:120px; width:80px"></div>
+        <div class="px plat" style="left:180px; top:112px; width:96px"></div>
+        <div class="px coin" style="left:200px; top:90px"></div>
+        <div class="px coin" style="left:224px; top:90px"></div>
+        <div class="px coin" style="left:248px; top:90px"></div>
+        <div class="px coin" style="left:72px; top:96px"></div>
+        <div class="px hero" style="left:132px; top:160px">
+          <div class="head"></div><div class="eye"></div><div class="body"></div><div class="leg1"></div><div class="leg2"></div>
+        </div>
+        <div class="px enemy" style="left:290px; top:172px"></div>
+        <div class="px ground"></div>
+        <div class="px btn">START</div>
+        <div class="px ring" style="left:212px; top:28px"></div>
+        <svg class="px" style="left:227px; top:43px" width="26" height="34" viewBox="0 0 26 34">
+          <path d="M2 2 L2 27 L8.5 21 L13 31 L17.5 29 L13 19.5 L22 19.5 Z" fill="#13202d" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="bubble"><span class="spark">✦</span>Run it and click Start</div>
+
+    <div class="term">
+      <div class="row"><span class="k">defold_build</span><span><span class="ok">✓ 0 errors</span></span></div>
+      <div class="row"><span class="k">defold_run</span><span><span class="w">game started</span></span></div>
+      <div class="row"><span class="k">click</span><span><span class="o">"START"</span> <span class="ok">✓</span></span></div>
+      <div class="row"><span class="k">screenshot</span><span><span class="w">900×600</span> <span class="ok">✓</span></span></div>
+    </div>
+  </div>
+</body>
+</html>
