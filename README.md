@@ -7,6 +7,8 @@
 
 **Let your AI agent build, run and playtest your [Defold](https://defold.com/) game.**
 
+![Defold MCP: an AI agent builds the game, runs it, clicks Start and takes a screenshot](docs/assets/thumbnail.png)
+
 Defold MCP is a [Model Context Protocol](https://modelcontextprotocol.io/) server that gives coding agents (Claude Code, Cursor, Pi and any other MCP client) structured access to a local Defold project. The agent can edit scripts and resources, build with Bob, launch the game, read Lua errors with file and line, look at the screen and then click, press keys and drag inside the running game to check its own work.
 
 - **One small executable.** Starts in about 2 ms and uses about 7 MiB of memory. No Node.js, Python or ImageMagick.
