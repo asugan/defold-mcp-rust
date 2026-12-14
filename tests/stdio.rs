@@ -218,6 +218,12 @@ fn discovery_and_descriptors() {
         c.ok("set_project", json!({"path":"auto"}))["path"],
         json!(dir.path())
     );
+    // A failed "auto" still leaves explicit selection mode.
+    fs::write(second.path().join("game.project"), "[project]\n").unwrap();
+    c.ok("set_project", json!({"path":second.path()}));
+    c.roots = vec![empty.path().into()];
+    c.fail("set_project", json!({"path":"auto"}));
+    c.fail("get_project", json!({}));
     c.close();
 }
 #[cfg(target_os = "linux")]

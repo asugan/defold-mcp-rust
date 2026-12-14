@@ -120,12 +120,13 @@ impl Session {
             self.pinned.is_none(),
             "Project pinned by --project or DEFOLD_PROJECT_ROOT. Restart without it to switch projects."
         );
-        let dir = if path == "auto" {
-            discover(ctx).await?
-        } else {
-            require(Path::new(path))?
-        };
-        *self.selected.lock().unwrap() = (path != "auto").then(|| dir.clone());
+        if path == "auto" {
+            // Resume discovery even if no project matches yet. Never keep a stale selection.
+            *self.selected.lock().unwrap() = None;
+            return discover(ctx).await;
+        }
+        let dir = require(Path::new(path))?;
+        *self.selected.lock().unwrap() = Some(dir.clone());
         Ok(dir)
     }
     pub async fn current(&self, ctx: &Request) -> Result<Project> {
