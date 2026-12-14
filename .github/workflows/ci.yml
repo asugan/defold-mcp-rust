@@ -37,6 +37,10 @@ jobs:
     name: Defold build, run and playtest
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      APT_PACKAGES: >-
+        xvfb xauth openbox libx11-6 libxext6 libxi6 libgl1 libgl1-mesa-dri
+        libvulkan1 mesa-vulkan-drivers libopenal1
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
@@ -49,12 +53,24 @@ jobs:
           distribution: temurin
           java-version: "25"
       # Private X11 display, window manager, and software Vulkan/OpenGL for dmengine.
+      # Keep the downloaded .deb files: Ubuntu mirrors are sometimes very slow on runners.
+      - name: Hash package list
+        id: apt
+        run: echo "hash=$(echo "$APT_PACKAGES" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Cache system packages
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-cache
+          key: apt-ubuntu-24.04-${{ steps.apt.outputs.hash }}
+          restore-keys: apt-ubuntu-24.04-
       - name: Install virtual display
         run: |
+          mkdir -p ~/apt-cache/partial
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            xvfb xauth openbox libx11-6 libxext6 libxi6 libgl1 libgl1-mesa-dri \
-            libvulkan1 mesa-vulkan-drivers libopenal1
+          sudo apt-get install -y --no-install-recommends --no-upgrade \
+            -o Dir::Cache::Archives="$HOME/apt-cache" \
+            -o APT::Keep-Downloaded-Packages=true $APT_PACKAGES
+          sudo chown -R "$(id -u):$(id -g)" ~/apt-cache
       - name: Cache Bob
         id: bob
         uses: actions/cache@v6
