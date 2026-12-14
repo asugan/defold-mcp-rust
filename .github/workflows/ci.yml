@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DEFOLD_VERSION: 1.14.2
+
+jobs:
+  check:
+    name: Format, lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.94.1
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  defold:
+    name: Defold build, run and playtest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.94.1
+      - uses: Swatinem/rust-cache@v2
+      # Bob for Defold 1.14 needs Java 25.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      # Private X11 display, window manager, and software Vulkan/OpenGL for dmengine.
+      - name: Install virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb xauth openbox libx11-6 libxext6 libxi6 libgl1 libgl1-mesa-dri \
+            libvulkan1 mesa-vulkan-drivers libopenal1
+      - name: Cache Bob
+        id: bob
+        uses: actions/cache@v6
+        with:
+          path: ~/defold/packages/bob.jar
+          key: bob-${{ env.DEFOLD_VERSION }}
+      - name: Download Bob
+        if: steps.bob.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/defold/packages
+          curl -fsSL --retry 3 -o ~/defold/packages/bob.jar \
+            "https://github.com/defold/defold/releases/download/${DEFOLD_VERSION}/bob.jar"
+      # The server locates Bob next to the editor executable. Builds and runs only
+      # use bob.jar and the engine inside it, so an empty placeholder is enough.
+      - name: Prepare Defold layout
+        run: install -m 755 /dev/null ~/defold/Defold
+      - name: Run all tests on a virtual display
+        run: DEFOLD_PATH="$HOME/defold/Defold" scripts/test-x11.sh

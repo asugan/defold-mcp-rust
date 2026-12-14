@@ -1,5 +1,6 @@
 # Defold MCP
 
+[![CI](https://github.com/asugan/defold-mcp-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/asugan/defold-mcp-rust/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)
 ![MCP over stdio](https://img.shields.io/badge/MCP-stdio-6e56cf.svg)
@@ -212,7 +213,9 @@ Ignored tests build with Bob and run real games: Lua diagnostics, screenshots, r
 DEFOLD_PATH=/path/to/Defold/Defold scripts/test-x11.sh
 ```
 
-This needs `xvfb-run`, `xauth` and a window manager (`openbox` by default; set `WINDOW_MANAGER` to use another).
+This needs `xvfb-run`, `xauth` and a window manager (`openbox` by default; set `WINDOW_MANAGER` to use another). No GPU or sound device is required: the engine falls back to software rendering.
+
+[CI](.github/workflows/ci.yml) runs both on every push and pull request: format, lint and tests, plus a real Bob build, game runs and playtests on a virtual display with Defold 1.14.2 and Java 25.
 
 Measure performance with `cargo build --release --locked && python3 tests/benchmark.py`.
 
