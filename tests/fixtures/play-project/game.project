@@ -1,0 +1,13 @@
+[project]
+title = Defold MCP Playtest
+
+[display]
+width = 800
+height = 600
+update_frequency = 60
+
+[bootstrap]
+main_collection = /main.collectionc
+
+[input]
+game_binding = /play.input_bindingc

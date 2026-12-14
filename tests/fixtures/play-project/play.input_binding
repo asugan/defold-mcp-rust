@@ -1,0 +1,2 @@
+key_trigger { input: KEY_RIGHT action: "right" }
+mouse_trigger { input: MOUSE_BUTTON_LEFT action: "touch" }

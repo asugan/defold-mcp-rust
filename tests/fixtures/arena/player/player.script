@@ -1,0 +1,21 @@
+local SPEED = 240
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.direction = 0
+end
+
+function update(self, dt)
+	local position = go.get_position()
+	position.x = position.x + self.direction * SPEED * dt
+	go.set_position(position)
+	self.direction = 0
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("left") then
+		self.direction = -1
+	elseif action_id == hash("right") then
+		self.direction = 1
+	end
+end

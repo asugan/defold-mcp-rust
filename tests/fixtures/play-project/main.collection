@@ -1,0 +1,5 @@
+name: "main"
+embedded_instances {
+  id: "play"
+  data: "components { id: \"gui\" component: \"/play.gui\" }"
+}

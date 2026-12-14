@@ -1,0 +1,39 @@
+[package]
+name = "defold-mcp-rust"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Defold project tools and game testing over MCP stdio"
+repository = "https://github.com/asugan/defold-mcp-rust"
+rust-version = "1.94"
+
+[[bin]]
+name = "defold-mcp"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+full_moon = { version = "2", features = ["luajit"] }
+regex = "1"
+rmcp = { version = "3.14", default-features = false, features = ["server", "transport-io"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_path_to_error = "0.1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "io-util", "process", "signal", "sync", "time"] }
+tokio-util = "0.7"
+url = "2"
+walkdir = "2"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+png = "0.18"
+rustix = { version = "1", features = ["process"] }
+x11rb = { version = "0.13", features = ["res"] }
+
+[profile.dev]
+debug = 0

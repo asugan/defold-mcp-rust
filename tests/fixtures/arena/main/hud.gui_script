@@ -1,0 +1,9 @@
+function init(self)
+	self.clicks = 0
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("clicked") then
+		self.clicks = self.clicks + 1
+	end
+end

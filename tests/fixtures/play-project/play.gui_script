@@ -1,0 +1,46 @@
+local function box(x, y, w, h, color)
+    local node = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(w, h, 0))
+    gui.set_adjust_mode(node, gui.ADJUST_STRETCH)
+    gui.set_color(node, color)
+    return node
+end
+
+function init(self)
+    msg.post('.', 'acquire_input_focus')
+    self.start = box(400, 300, 140, 60, vmath.vector4(0, 0.6, 0, 1))
+    self.label = gui.new_text_node(vmath.vector3(400, 300, 0), 'Start')
+    gui.set_font(self.label, 'system_font')
+    self.player = box(200, 480, 32, 48, vmath.vector4(0, 0.7, 1, 1))
+    self.block = box(120, 200, 60, 60, vmath.vector4(1, 0.5, 0, 1))
+    print('play ready')
+end
+
+function on_input(self, id, action)
+    if id == hash('touch') then
+        if action.pressed and not self.started and gui.pick_node(self.start, action.x, action.y) then
+            self.started = true
+            gui.set_enabled(self.start, false)
+            gui.set_enabled(self.label, false)
+            print('started')
+        elseif action.pressed and self.started and gui.pick_node(self.block, action.x, action.y) then
+            self.dragging = true
+            print('drag begin')
+        elseif self.dragging then
+            -- Snap to ten-unit cells independent of display resolution and frame rate.
+            local x = math.floor(action.x / 10 + 0.5) * 10
+            local y = math.floor(action.y / 10 + 0.5) * 10
+            gui.set_position(self.block, vmath.vector3(x, y, 0))
+            if action.released then
+                self.dragging = false
+                print(string.format('player=%d block=%d,%d', gui.get_position(self.player).x, x, y))
+            end
+        end
+    elseif self.started and id == hash('right') then
+        if action.pressed then
+            gui.set_position(self.player, gui.get_position(self.player) + vmath.vector3(40, 0, 0))
+            print('right down')
+        elseif action.released then
+            print('right up')
+        end
+    end
+end
